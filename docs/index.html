@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Inheritance Verdict — Sell, Rent, or One Heir Keeps It?</title>
+<meta name="description" content="Price an inherited house three honest ways: sell now on the stepped-up basis, rent it, or one heir buys out the rest.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#140D13">
+<style>
+:root{--bg:#140D13;--surface:#201419;--text:#F3EAE0;--accent:#B76E79;--gold:#B49A5B;--mut:#c9b8a8;--line:#3d2733}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.eyebrow{color:var(--accent);letter-spacing:.28em;text-transform:uppercase;font-size:11px;font-weight:bold}
+h1{font-size:clamp(30px,6vw,52px);margin:6px 0 4px;line-height:1.05}h2{color:var(--gold);font-size:22px;margin:0 0 10px}
+.sub{color:var(--mut);font-style:italic;max-width:720px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:inset 0 1px 0 rgba(183,110,121,.35)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#140D13;color:var(--text);font-size:16px;font-family:inherit}
+button{background:var(--accent);color:#140D13;border:0;border-radius:9px;padding:11px 16px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:15px}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.hero{text-align:center;padding:26px 16px}.seal{display:inline-block;border:3px double var(--gold);color:var(--gold);border-radius:50%;width:168px;height:168px;line-height:1.15;padding-top:52px;font-size:21px;font-weight:bold;letter-spacing:.04em;transform:rotate(-4deg)}
+.big{font-size:clamp(28px,5vw,44px);color:var(--gold);font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:10px 0}.bar div{height:100%}
+.small{font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.preset{font-size:13px;padding:8px 11px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">The Bull Brew · Daily Tool #64</div>
+<h1>The Inheritance Verdict</h1>
+<p class="sub">An inherited house is not a windfall until you price the decision. The stepped-up basis can erase decades of capital gains — but only if you sell near it. Rent it, sit on it, or let one heir keep it, and the math changes. Three roads, priced honestly.</p>
+
+<div class="row" id="presets"></div>
+
+<div class="card"><h2>The House &amp; The Estate</h2><div class="grid">
+<div><label>What it would sell for today ($)</label><input id="valueNow" type="number" value="425000"></div>
+<div><label>Value at date of death — your stepped-up basis ($)</label><input id="basisDeath" type="number" value="410000"></div>
+<div><label>What they originally paid + improvements ($)</label><input id="basisOrig" type="number" value="145000"></div>
+<div><label>Mortgage still owed ($)</label><input id="mortgage" type="number" value="0"></div>
+<div><label>Selling costs (%)</label><input id="sellPct" type="number" step="0.5" value="7"></div>
+<div><label>Federal capital-gains rate (%)</label><input id="fedRate" type="number" step="1" value="15"></div>
+<div><label>State tax rate on gains (%)</label><input id="stateRate" type="number" step="0.5" value="5"></div>
+<div><label>Number of heirs splitting it</label><input id="heirs" type="number" min="1" value="3"></div>
+<div><label>Months spent deciding so far</label><input id="delayMo" type="number" value="4"></div>
+<div><label>Carrying cost while it sits ($/mo — tax, insurance, upkeep)</label><input id="carryMo" type="number" value="850"></div>
+</div></div>
+
+<div class="card"><h2>The Rental Road</h2><div class="grid">
+<div><label>Market rent ($/mo)</label><input id="rent" type="number" value="2400"></div>
+<div><label>Vacancy (%)</label><input id="vac" type="number" step="1" value="5"></div>
+<div><label>Rental expenses ($/yr — tax, insurance, maintenance, management)</label><input id="rentExp" type="number" value="11800"></div>
+<div><label>Years you'd rent before selling</label><input id="holdYrs" type="number" value="5"></div>
+<div><label>Annual appreciation (%)</label><input id="appr" type="number" step="0.5" value="3"></div>
+</div>
+<p class="small">Rental road includes depreciation recapture at sale: building share assumed 80% of the stepped-up basis over 27.5 years, recaptured at 25%. Mortgage balance is treated as paid off at sale; if a loan remains, its payments are not modelled — run the free-and-clear case for the cleanest read.</p></div>
+
+<div class="card hero"><div class="seal" id="seal">—</div>
+<p class="big" id="headline">—</p><p id="verdictText" class="sub" style="margin:0 auto"></p></div>
+
+<div class="card"><h2>Three Roads, One House</h2><div id="roads"></div>
+<div class="bar" id="bar"></div><p class="small" id="barLegend"></p></div>
+
+<div class="card"><h2>The Step-Up Is The Whole Game</h2><div id="stepup"></div></div>
+
+<div class="card"><h2>If One Heir Keeps It</h2><div id="buyout"></div></div>
+
+<div class="card"><h2>Break-Even Rent</h2><div id="beRent"></div>
+<h2 style="margin-top:18px">Appreciation Sensitivity — Rental Road vs Sell Now</h2><div id="sens"></div></div>
+
+<div class="card"><h2>Plain Rules Worth Knowing</h2>
+<p>• Inherited property is automatically <b>long-term</b> for capital gains, no matter how soon you sell.<br>
+• Your basis is generally the value at the date of death (or alternate valuation date) — get a dated appraisal or agent valuation now, while it's provable. Paper wins arguments with the IRS and with siblings.<br>
+• Renting converts a clean stepped-up sale into depreciation, recapture, and landlord work. Sometimes worth it. Price it first.<br>
+• An empty inherited house still burns tax, insurance, and upkeep every month. Indecision is a line item, not a neutral choice.<br>
+• This is a calculator, not tax or legal advice. Estates with retirement accounts, trusts, or state estate taxes need a professional.</p>
+<div class="row"><button id="saveBtn">Save this case</button><button class="ghost" id="copyBtn">Copy summary</button></div>
+<div id="saved"></div></div>
+<p class="small">Built by The Bull Brew — one useful tool, every day.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const PRESETS={
+ 'Family home, free & clear':{valueNow:425000,basisDeath:410000,basisOrig:145000,mortgage:0,rent:2400,heirs:3,rentExp:11800},
+ 'Long-held, huge step-up':{valueNow:680000,basisDeath:665000,basisOrig:92000,mortgage:0,rent:3100,heirs:2,rentExp:15200},
+ 'Mortgaged condo':{valueNow:310000,basisDeath:298000,basisOrig:210000,mortgage:118000,rent:1950,heirs:2,rentExp:13400},
+ 'Siblings & a duplex':{valueNow:540000,basisDeath:520000,basisOrig:260000,mortgage:0,rent:3900,heirs:4,rentExp:17600}
+};
+function vals(){const o={};document.querySelectorAll('input').forEach(i=>o[i.id]=parseFloat(i.value)||0);o.heirs=Math.max(1,o.heirs);o.holdYrs=Math.max(1,o.holdYrs);return o}
+function sellNet(v,price,basis){const costs=price*v.sellPct/100;const gain=price-costs-basis;const tax=Math.max(0,gain)*(v.fedRate+v.stateRate)/100;return{net:price-costs-tax-v.mortgage,tax,gain,costs}}
+function calc(v){
+ const now=sellNet(v,v.valueNow,v.basisDeath);
+ const noStep=sellNet(v,v.valueNow,v.basisOrig);
+ const delayBurn=v.delayMo*v.carryMo;
+ const annualRent=v.rent*12*(1-v.vac/100)-v.rentExp;
+ const future=v.valueNow*Math.pow(1+v.appr/100,v.holdYrs);
+ const depr=(v.basisDeath*0.8/27.5)*v.holdYrs;
+ const saleLater=sellNet(v,future,v.basisDeath);
+ const recapTax=Math.min(depr,Math.max(0,saleLater.gain))*0.25;
+ const rentTotal=annualRent*v.holdYrs+saleLater.net-recapTax;
+ const equity=v.valueNow-v.mortgage;
+ return{now,noStep,delayBurn,annualRent,rentTotal,future,depr,equity,stepSaved:noStep.tax-now.tax,buyout:equity/v.heirs}}
+function render(){
+ const v=vals(),r=calc(v);
+ const gap=r.rentTotal-r.now.net; const yieldPct=r.annualRent/v.valueNow*100;
+ let seal,head;
+ if(gap> r.now.net*0.05){seal='RENT IT';head='Renting beats selling by '+fmt(gap)+' over '+v.holdYrs+' years.'}
+ else if(r.now.tax<=1500&&yieldPct<4){seal='SELL CLEAN';head='Sell it. The step-up is doing you a once-in-a-lifetime favour.'}
+ else if(gap< -r.now.net*0.05){seal='SELL IT';head='Selling now beats the rental road by '+fmt(-gap)+'.'}
+ else{seal='CLOSE CALL';head='The two roads land within 5% of each other — decide on family, not math.'}
+ $('seal').textContent=seal; $('headline').textContent=head;
+ $('verdictText').textContent='Sell now nets '+fmt(r.now.net)+' ('+fmt(r.now.net/v.heirs)+' per heir). Renting '+v.holdYrs+' years then selling nets '+fmt(r.rentTotal)+'. Sitting undecided has already burned '+fmt(r.delayBurn)+'.';
+ $('roads').innerHTML='<table><tr><th>Road</th><th>Total net</th><th>Per heir</th></tr>'+
+ '<tr><td>Sell now</td><td>'+fmt(r.now.net)+'</td><td>'+fmt(r.now.net/v.heirs)+'</td></tr>'+
+ '<tr><td>Rent '+v.holdYrs+' yrs, then sell at '+fmt(r.future)+'</td><td>'+fmt(r.rentTotal)+'</td><td>'+fmt(r.rentTotal/v.heirs)+'</td></tr>'+
+ '<tr><td>Net rent per year while renting</td><td>'+fmt(r.annualRent)+'</td><td>'+yieldPct.toFixed(1)+'% yield on value</td></tr></table>';
+ const tot=Math.max(1,r.now.net+r.rentTotal);
+ $('bar').innerHTML='<div style="background:var(--gold);width:'+(r.now.net/(r.now.net+r.rentTotal)*100)+'%"></div><div style="background:var(--accent);width:'+(r.rentTotal/(r.now.net+r.rentTotal)*100)+'%"></div>';
+ $('barLegend').textContent='Gold: sell-now net · Rose: rent-then-sell net';
+ $('stepup').innerHTML='<p>Selling today, your tax on the gain is <b style="color:var(--gold)">'+fmt(r.now.tax)+'</b> — because your basis stepped up to '+fmt(v.basisDeath)+'. Without the step-up, on their original '+fmt(v.basisOrig)+' basis, the same sale would owe <b>'+fmt(r.noStep.tax)+'</b>. The step-up just saved this family <b style="color:var(--gold)">'+fmt(r.stepSaved)+'</b>. Every year of appreciation from here is taxed normally — the free pass does not grow.</p>';
+ $('buyout').innerHTML='<p>Equity in the house: <b>'+fmt(r.equity)+'</b>. One heir keeps it by paying each of the other '+(v.heirs-1)+' heir(s) <b style="color:var(--gold)">'+fmt(r.buyout)+'</b> — total buyout '+fmt(r.buyout*(v.heirs-1))+', in cash or a loan against the house. Get the valuation in writing before anyone names a number at a family dinner.</p>';
+ // break-even rent: solve rent so rentTotal == sell now
+ let lo=0,hi=v.rent*3+5000;
+ for(let i=0;i<50;i++){const mid=(lo+hi)/2;const vv=Object.assign({},v,{rent:mid});(calc(vv).rentTotal<r.now.net)?lo=mid:hi=mid}
+ $('beRent').innerHTML='<p>Renting only matches selling now if the house actually rents for about <b style="color:var(--gold)">'+fmt((lo+hi)/2)+'/mo</b> at your expenses. Below that, the rental road is a hobby subsidised by a tax break you already spent.</p>';
+ let rows='<table><tr><th>Appreciation/yr</th><th>Rent-then-sell net</th><th>vs sell now</th></tr>';
+ [-2,0,2,3,4,6].forEach(a=>{const vv=Object.assign({},v,{appr:a});const rr=calc(vv);rows+='<tr><td>'+a+'%</td><td>'+fmt(rr.rentTotal)+'</td><td>'+fmt(rr.rentTotal-r.now.net)+'</td></tr>'});
+ $('sens').innerHTML=rows+'</table>';
+ window._summary='Inheritance Verdict: '+seal+' — sell now '+fmt(r.now.net)+' ('+fmt(r.now.net/v.heirs)+'/heir), rent-then-sell '+fmt(r.rentTotal)+', step-up saved '+fmt(r.stepSaved)+', buyout per heir '+fmt(r.buyout)+', break-even rent '+fmt((lo+hi)/2)+'/mo.';
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',render));
+const pr=$('presets');Object.keys(PRESETS).forEach(k=>{const b=document.createElement('button');b.className='ghost preset';b.textContent=k;b.onclick=()=>{Object.entries(PRESETS[k]).forEach(([id,val])=>{if($(id))$(id).value=val});render()};pr.appendChild(b)});
+$('saveBtn').onclick=()=>{const v=vals();const list=JSON.parse(localStorage.getItem('inhCases')||'[]');list.push({t:Date.now(),v});localStorage.setItem('inhCases',JSON.stringify(list));showSaved()};
+$('copyBtn').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(window._summary||'');
+function showSaved(){const list=JSON.parse(localStorage.getItem('inhCases')||'[]');$('saved').innerHTML=list.length?'<p class="small">Saved cases: '+list.map((c,i)=>{const r=calc(c.v);return '#'+(i+1)+' sell '+fmt(r.now.net)+' / rent '+fmt(r.rentTotal)}).join(' · ')+'</p>':''}
+render();showSaved();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
